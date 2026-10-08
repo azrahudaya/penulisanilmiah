@@ -19,15 +19,10 @@ export async function handleRegistrationGate(message) {
   const chatId = message.from;
   if (message.fromMe) return false;
   if (!isRegistrationEnabled()) {
-    // Registrasi dimatikan, tapi user yang registrasi belum selesai tetap harus ditahan
-    // supaya data penelitian tidak tercorrupt dengan record tidak lengkap.
     const respondent = getRespondent(chatId);
-    const incomplete = respondent && respondent.registration_step !== 'completed' && respondent.consent_status !== 'consented';
-    if (incomplete) {
-      await message.reply('Registrasi sedang ditutup. Coba lagi nanti.');
-      return true;
-    }
-    return false;
+    if (respondent?.consent_status === 'consented' && respondent.registration_step === 'completed') return false;
+    await message.reply('Registrasi sedang ditutup. Coba lagi nanti.');
+    return true;
   }
 
   const body = message.type === 'chat' ? message.body.trim() : '';
@@ -184,6 +179,7 @@ export async function handleRegistrationPollVote(pollMessageId, selected, pollCh
     }
   }
   if (!respondent) return false;
+  if (!isRegistrationEnabled()) return true;
   if (isRegistrationPollExpired(respondent)) {
     updateRespondent(respondent.chat_id, {
       registrationStep: 'not_started',
@@ -215,6 +211,7 @@ export async function handleRegistrationPollVote(pollMessageId, selected, pollCh
 
 export async function completeRegistrationConsent(chatId, consentStatus, reply) {
   const respondent = getRespondent(chatId);
+  if (consentStatus === 'consented' && !isRegistrationEnabled()) return;
   if (consentStatus === 'declined') {
     updateRespondent(chatId, {
       consentStatus: 'declined',

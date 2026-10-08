@@ -5,6 +5,7 @@ import {
   upsertPendingConfirmation,
   getRespondent,
   updateRespondent,
+  isRegistrationEnabled,
 } from '../db.js';
 import { handleRegistrationPollVote, completeRegistrationConsent } from './registration.js';
 import {
@@ -90,6 +91,8 @@ export async function handlePollVoteByVoter(voterChatId, selectedOptions) {
   if (localId === -1) return;
 
   const respondent = getRespondent(voterChatId);
+  if (respondent && !isRegistrationEnabled()
+    && ['gender', 'consent'].includes(respondent.registration_step)) return;
   if (respondent?.registration_step === 'gender') {
     const gender = localId === 0 ? 'Laki-laki' : localId === 1 ? 'Perempuan' : '';
     if (!gender) return;

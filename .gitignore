@@ -8,6 +8,12 @@ src/.wwebjs_auth/
 src/.wwebjs_cache/
 .wwebjs_auth/
 .wwebjs_cache/
+.wwebjs_auth.stale-*/
+
+# Local worktrees and unrelated private bot data
+.claude/worktrees/
+rc bot (jangan di ubah)/
+REMINDER_THEORY.txt
 
 # Research data and local database
 data/*.db

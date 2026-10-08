@@ -10,7 +10,7 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "admin": "node admin/server.js",
-    "test": "node test/regressions.test.js"
+    "test": "node test/regressions.test.js && node test/registration-reaction.test.js"
   },
   "dependencies": {
     "archiver": "^5.3.2",
