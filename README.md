@@ -1,90 +1,127 @@
-# WhatsApp voice note reminder bot
+# WhatsApp Voice Note Reminder Bot
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![WhatsApp](https://img.shields.io/badge/WhatsApp-Web.js-25D366?style=flat-square&logo=whatsapp&logoColor=white)](https://wwebjs.dev/)
-[![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-Whisper-412991?style=flat-square&logo=openai&logoColor=white)](https://platform.openai.com/docs/guides/speech-to-text)
-[![CI](https://github.com/azrahudaya/penulisanilmiah/actions/workflows/ci.yml/badge.svg)](https://github.com/azrahudaya/penulisanilmiah/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=flat&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?style=flat&logo=express&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat&logo=sqlite&logoColor=white)
+![OpenAI Whisper](https://img.shields.io/badge/OpenAI-Whisper_API-412991?style=flat&logo=openai&logoColor=white)
+![GPT-4o-mini](https://img.shields.io/badge/OpenAI-GPT--4o--mini-10A37F?style=flat&logo=openai&logoColor=white)
+![WhatsApp](https://img.shields.io/badge/WhatsApp-web.js-25D366?style=flat&logo=whatsapp&logoColor=white)
+![Gunadarma University](https://img.shields.io/badge/Research-Universitas_Gunadarma-blue?style=flat)
 
-A WhatsApp bot prototype for an academic study of voice-based task extraction. It accepts voice notes or text, extracts a title and deadline, asks for confirmation through a poll, and sends reminders before and at the deadline.
+Automated task extraction and reminder scheduling bot based on WhatsApp voice notes. Developed as the primary research artifact for a Scientific Paper (Penulisan Ilmiah) in Informatics at Gunadarma University.
 
-This repository is published for academic discussion and portfolio review. It is not a production-ready research platform and must not be connected to real respondents without ethics approval, informed consent, an approved data-management plan, and an independent security review.
+Read the complete academic paper summary: [`SCIENTIFIC_PAPER.md`](SCIENTIFIC_PAPER.md).
 
-## What it demonstrates
+## Architecture
 
-- Voice-note transcription and reminder extraction.
-- Save, edit, or cancel confirmation through WhatsApp polls.
-- Reminder scheduling and recovery after server restarts.
-- Admin dashboard for review, metrics, exports, and operational status.
-- Local SQLite storage with no external database service.
+```text
++-------------------------------------------------------------+
+| User (WhatsApp Client)                                      |
+|   - Sends Voice Note (.ogg) or Text Command                 |
++------------------------------|------------------------------+
+                               |
+                               v
++-------------------------------------------------------------+
+| WhatsApp Bot Engine (Node.js & whatsapp-web.js)             |
+|                                                             |
+|   1. Audio Pipeline     : FFmpeg (OGG to 16 kHz Mono WAV)   |
+|   2. Speech-to-Text     : OpenAI Whisper API (whisper-1)    |
+|   3. NLU Extraction     : GPT-4o-mini (structured JSON)     |
+|   4. User Verification  : Interactive WhatsApp Poll         |
+|   5. Scheduling         : node-schedule (tiered alerts)     |
+|   6. Local Persistence  : SQLite via better-sqlite3         |
++-------------------------------------------------------------+
+```
 
-## Run locally
+## Research Evaluation & Benchmarks
 
-Requirements: Node.js 18+, npm, FFmpeg, Chrome/Chromium, and a WhatsApp account.
+Tested on a dataset of 198 Indonesian voice notes across 25 student participants:
+
+| Metric | Result | Description |
+| --- | --- | --- |
+| Average WER | 5.04% | Word Error Rate on Indonesian speech |
+| Zero-Error Transcriptions | 81.8% | 162 out of 198 voice notes had 0% WER |
+| Average F1-Score | 40.07% | Task title, date, and deadline extraction |
+| Average End-to-End Latency | 3.89 s | From voice note receipt to poll confirmation |
+| System Usability Scale (SUS) | 75.2 / 100 | Grade B (Above Average) across 15 evaluators |
+
+## Quick Start
+
+### Prerequisites
+- Node.js 18+ and npm
+- FFmpeg installed in system PATH
+- Chrome / Chromium (required by Puppeteer / whatsapp-web.js)
+- OpenAI API Key
+
+### Installation
 
 ```bash
-git clone https://github.com/azrahudaya/penulisanilmiah.git
+git clone git@github.com:azrahudaya/penulisanilmiah.git
 cd penulisanilmiah
 npm install
 cp .env.example .env
+```
+
+Configure `.env`:
+
+```env
+OPENAI_API_KEY=your_api_key_here
+TIMEZONE=Asia/Jakarta
+ADMIN_PHONE=628xxxxxxxxxx
+DASHBOARD_PASSWORD=your_secure_password
+ADMIN_SESSION_SECRET=your_random_32_character_secret_string
+```
+
+Run tests and start the bot:
+
+```bash
 npm test
 npm start
 ```
 
-Add the minimum configuration to `.env`:
+Scan the WhatsApp QR code displayed in the terminal to connect.
 
-```env
-OPENAI_API_KEY=
-TIMEZONE=Asia/Jakarta
-ADMIN_PHONE=628xxxxxxxxxx
-DASHBOARD_PASSWORD=change-this-password
-ADMIN_SESSION_SECRET=replace-with-a-random-string-at-least-32-characters-long
-```
-
-Scan the WhatsApp QR code shown in the terminal. Run the dashboard separately:
+To launch the separate local admin dashboard:
 
 ```bash
 npm run admin
 ```
 
-The local dashboard is available at `http://127.0.0.1:3000`.
+The web dashboard runs at `http://127.0.0.1:3000`.
 
-## Data and privacy boundary
-
-The application uses the local `data/` directory by default, but `DB_PATH` and `RESEARCH_AUDIO_DIR` can point to another local location. Temporary transcription files may also exist briefly in the operating system temporary directory. Treat phone numbers, respondent profile fields, voice files, transcripts, extracted tasks, research logs, and all derived copies as sensitive research data.
-
-- Use synthetic data for development and testing.
-- Keep `.env`, WhatsApp sessions, databases, audio, transcripts, and exports outside Git.
-- Do not send identifiable research data to external transcription or AI services without documented approval and participant notice.
-- Define retention, deletion, access, and backup procedures before collecting data.
-- Use the admin export and deletion features only on an authorized local machine.
-
-See [`docs/data-handling.md`](docs/data-handling.md) and [`SECURITY.md`](SECURITY.md) for the project boundary and reporting process.
-
-## Bot commands
+## Bot Commands
 
 ```text
-help
-list
-done <id>
-delete <id>
-reschedule <id> <YYYY-MM-DD HH:mm>
-profile
-editdata
-deletedata confirm
+help                     # Show command reference
+list                     # Display active reminders
+done <id>                # Mark a reminder as completed
+delete <id>              # Remove a reminder
+reschedule <id> <date>   # Change reminder deadline (YYYY-MM-DD HH:mm)
+profile                  # View current user profile
+editdata                 # Update profile information
+deletedata confirm       # Erase user data and consent record
 ```
 
-## VPS deployment reference
+## Repository Structure
 
-The repository includes an example Nginx configuration at [`deploy/reminderbot.nginx`](deploy/reminderbot.nginx). Do not treat it as a complete production deployment guide. Before any deployment, configure HTTPS, a strong dashboard password, a random session secret, restricted network access, encrypted backups, monitoring, and a tested deletion procedure.
-
-```bash
-pm2 start src/index.js --name reminderbot
-pm2 start admin/server.js --name reminderbot-admin
-pm2 save
+```text
+penulisanilmiah/
+├── admin/               # Web dashboard (Express, authentication, metrics)
+├── deploy/              # Deployment references (Nginx, PM2)
+├── docs/                # Project data handling and privacy boundaries
+├── src/                 # Bot source code (audio, nlp, scheduler, db, poll)
+├── test/                # Unit and regression test suites
+├── SCIENTIFIC_PAPER.md  # Complete academic paper synthesis
+└── README.md            # Project documentation
 ```
+
+## Academic Reference
+
+- **Author:** Azra Hudaya (NPM: 50423244)
+- **Institution:** Informatics, Faculty of Industrial Technology, Gunadarma University
+- **Advisor:** Dr. Ari Rosemalatriasari, ST., MMSI.
+- **Defense Date:** August 24, 2026
 
 ## License
 
-The source is available under the restricted terms in [`LICENSE.md`](LICENSE.md).
+This software is released under the academic terms specified in [`LICENSE.md`](LICENSE.md).
